@@ -1,125 +1,95 @@
-# What makes high-quality API documentation
+# Postman AI-Ready API Rules (draft v0.2)
 
+Nov 25, 2026 · @Tunmii
 
-## 1. Common quality assessment approaches
+## 1. How to read this
 
-No single method is enough. Teams usually combine a few of these.
+These rules help make APIs easier for AI agents to understand and use. They come from [Postman's guide to AI-ready APIs](https://voyager.postman.com/pdf/developers-guide-to-ai-ready-apis.pdf).
 
-| Approach | What it checks | How it's done | Source |
-| --- | --- | --- | --- |
-| Usability testing | Can real developers complete tasks using only the docs? | Watch developers try a common task and note where they get stuck | [GOV.UK Documenting APIs](https://www.gov.uk/guidance/how-to-document-apis) |
-| Developer journey walkthrough (friction log) | Where the end-to-end journey breaks down | Someone works through the whole journey as a new developer, from sign-up to first working call, and logs each step and every point of friction | [Tom Johnson on journey-based portal reviews](https://idratherbewriting.com/blog/analyze-doc-portals-by-looking-at-user-journeys/) |
-| Time to first call (TTFC) | How fast a new developer gets a working API call | Measure the time from first visit or sign-up to the first successful response. Track completion rate too, not just time | [Postman](https://medium.com/better-practices/the-most-important-api-metric-is-time-to-first-call-62ac3959de44), [API7](https://api7.ai/learning-center/api-101/measuring-api-documentation-effectiveness) |
-| Quality checklist review | Whether docs meet agreed standards | An expert scores docs against a checklist covering findability, accuracy, relevance, clarity, completeness and readability | [Tom Johnson's API doc checklist](https://idratherbewriting.com/learnapidoc/docapis_metrics_and_measurement) |
-| Known-problem check | Whether docs avoid the problems developers report most | Review docs for the three most severe problems found in research: ambiguity, incompleteness and incorrectness | [Uddin and Robillard, IEEE Software (323 IBM developers)](https://www.cs.mcgill.ca/~martin/papers/ieeesw2015.pdf) |
-| Surveys and feedback | How satisfied developers are, and what's missing | "Was this page helpful?" buttons, support tickets and developer surveys. DORA publishes a tested set of eight survey questions on clarity, findability and reliability | [DORA documentation quality](https://dora.dev/capabilities/documentation-quality/), [Postman State of the API](https://www.businesswire.com/news/home/20241015081863/en/Postman%E2%80%99s-2024-State-API-Report-Finds-API-First) |
-| Usage analytics | Where developers struggle | Searches with no results, API errors after reading a page, support tickets per topic | [Fern](https://buildwithfern.com/post/developer-documentation-metrics) |
-| Benchmarking against award criteria | How docs compare with the best in the field | Score against the criteria an independent jury uses: navigation, appearance, usefulness, ease of use and completeness, plus try-it-out and sandbox support | [DevPortal Awards](https://devportalawards.org/categories/developer-experience/best-api-reference-documentation) |
-| Automated checks | Broken links, style problems, invalid specs | Run prose linters (such as Vale), link checkers and OpenAPI linters on every change | [GitLab docs testing](https://docs.gitlab.com/development/documentation/testing) |
-| Contract (drift) testing | Does the documented API match the real one? | Tools such as Dredd or Schemathesis call the live API using the OpenAPI file and report any mismatch | [Schemathesis](https://github.com/schemathesis/schemathesis) |
-| Accessibility audit | Can disabled people use the docs site? | Test against WCAG 2.2 AA and publish an accessibility statement. A legal requirement for public sector sites | [GOV.UK accessibility regulations](https://www.gov.uk/guidance/meet-the-requirements-of-equality-and-accessibility-regulations) |
-| Agent testing | Can an AI agent find, read and use the docs? | Score docs for agent-readiness (clean Markdown, llms.txt, no login walls) or give an agent a task and check it succeeds. New and not yet standard | [Agent Score / AFDocs](https://buildwithfern.com/agent-score) |
+Rules POS-001 to POS-015 are about the API's documentation (the OpenAPI spec). Rules POS-016 to POS-033 are about the API itself and how the team builds and runs it.
 
-## 2. What makes up quality API documentation
+**Severity**
 
-Two parts: the content it must include, and the qualities that content must have.
+- **Error:** must be fixed.
+- **Warning:** should be fixed.
+- **Suggestion:** recommended improvement.
 
-### Essential content
+These severity levels are proposed, not defined by Postman.
 
-| Part | What it covers | Source |
-| --- | --- | --- |
-| Overview | What the API does and doesn't do, who can use it, and its phase (alpha, beta, live) | [GOV.UK Documenting APIs](https://www.gov.uk/guidance/how-to-document-apis) |
-| Getting started | The quickest route to a first successful request and response | [GOV.UK Documenting APIs](https://www.gov.uk/guidance/how-to-document-apis) |
-| Authentication and access | How to sign up, get keys or permissions, and authorise a call | [Tom Johnson's checklist](https://idratherbewriting.com/docapis_quality_checklist_html.html) |
-| Task-based guides | One task per section, with an example request and response | [GOV.UK Documenting APIs](https://www.gov.uk/guidance/how-to-document-apis) |
-| API reference | Every endpoint, method and parameter, with types, constraints and example requests and responses | [GOV.UK Writing API reference documentation](https://www.gov.uk/guidance/writing-api-reference-documentation) |
-| Errors | Every error code, what it means and how to fix it. Ideally in a standard format such as [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457.html), so tools and agents can read errors too | [GOV.UK API technical and data standards](https://www.gov.uk/guidance/gds-api-technical-and-data-standards) |
-| Code examples | Clean, working samples developers can copy and change | [Meng et al. (2019)](https://sigdoc.acm.org/cdq/how-developers-use-api-documentation-an-observation-study/) |
-| Client libraries (SDKs) | Ready-made libraries in common languages, each with its own docs | [GOV.UK Notify](https://docs.notifications.service.gov.uk/), [GitHub](https://docs.github.com/en/enterprise-cloud@latest/rest/overview/openapi-description) |
-| Try it out | A sandbox or API explorer to make test calls | [Tom Johnson's checklist](https://idratherbewriting.com/docapis_quality_checklist_html.html) |
-| Rate limits, versions and changes | Limits, versioning rules, a changelog and service status | [GOV.UK Documenting APIs](https://www.gov.uk/guidance/how-to-document-apis) |
-| Deprecation and migration | What is being retired, when, and how to move off it. Can be paired with standard Deprecation and Sunset headers that point to the docs | [RFC 9745](https://www.rfc-editor.org/rfc/rfc9745) |
-| Support | How to get help and report security issues | [GOV.UK Documenting APIs](https://www.gov.uk/guidance/how-to-document-apis) |
+## 2. Rules for the uplift tool
 
-### Qualities
+**15 rules: 2 Errors, 8 Warnings and 5 Suggestions.**
 
-| Quality | What good looks like | Evidence |
-| --- | --- | --- |
-| Accurate | Matches how the API actually behaves. Examples are tested | Incorrectness is one of the three most severe problems developers report ([Uddin and Robillard](https://www.cs.mcgill.ca/~martin/papers/ieeesw2015.pdf)) |
-| Complete | No missing endpoints, fields or error codes | Incompleteness is also one of the three most severe problems ([Uddin and Robillard](https://www.cs.mcgill.ca/~martin/papers/ieeesw2015.pdf)) |
-| Clear | One meaning only, in plain language | Ambiguity is the third of the most severe problems ([Uddin and Robillard](https://www.cs.mcgill.ca/~martin/papers/ieeesw2015.pdf)) |
-| Example-led | Real requests and responses, not just descriptions | Without examples, developers struggle with data types, formats and required headers ([Sohan et al.](https://www.cs.mcgill.ca/~martin/papers/vlhcc2017.pdf)) |
-| Explains intent | Says why and when to use something, not just what it is | One of five key factors from a study of 440+ Microsoft developers ([Robillard and DeLine](https://www.microsoft.com/en-us/research/?p=354776)) |
-| Task-focused | Organised around what developers want to do | Matching the API to real scenarios is another of the five factors ([Robillard and DeLine](https://www.microsoft.com/en-us/research/?p=354776)) |
-| Consistent | The same terms, structure and formatting throughout | A core principle for Write the Docs and a required fundamental for GitHub's docs ([Write the Docs](https://writethedocs-www.readthedocs.io/guide/writing/docs-principles/), [GitHub](https://docs.github.com/contributing/writing-for-github-docs/about-githubs-documentation-fundamentals)) |
-| Skimmable | Clear headings and short sections, so people can jump to what they need | A core Write the Docs principle ([Write the Docs](https://writethedocs-www.readthedocs.io/guide/writing/docs-principles/)) |
-| Findable | Good search and navigation that works for people who read first and people who jump straight to code | Developers either learn top-down or go straight to examples, so docs must serve both ([Meng et al.](https://sigdoc.acm.org/cdq/how-developers-use-api-documentation-an-observation-study/)) |
-| Accessible | Meets WCAG 2.2 AA, with an accessibility statement | A legal requirement for public sector websites, including intranets and extranets ([GOV.UK](https://www.gov.uk/guidance/meet-the-requirements-of-equality-and-accessibility-regulations)) |
-| Current | Updated with the API, with a changelog and last-updated dates | Write the Docs treats incorrect docs as worse than missing docs ([Write the Docs](https://writethedocs-www.readthedocs.io/guide/writing/docs-principles/)) |
-| Agent-readable | Clean Markdown or HTML, no login walls, an OpenAPI file with clear descriptions | Research shows better tool descriptions raise AI agent success rates ([Learning to Rewrite Tool Descriptions](https://arxiv.org/html/2602.20426)), and giving models the docs reduces made-up API calls ([Gorilla](https://proceedings.neurips.cc/paper_files/paper/2024/file/e4c61f578ff07830f5c37378dd3ecb0d-Paper-Conference.pdf)) |
+These rules can be checked in the OpenAPI spec, and better docs would fix them.
 
-## 3. Industry best-practice examples
+| ID | Severity | Rule | Good example | Bad example | Source |
+| --- | --- | --- | --- | --- | --- |
+| POS-001 | Error | The spec must be a valid OpenAPI document. | The spec file passes an OpenAPI validator with no errors: `openapi: 3.1.0` | A spec that fails validation, or a Word document instead of a spec | [Section 3, page 5](https://voyager.postman.com/pdf/developers-guide-to-ai-ready-apis.pdf#page=5) |
+| POS-002 | Warning | Every operation should have a unique, meaningful `operationId`. | Each operation has a clear name: `operationId: getUserPreferences` | `operationId: op1`, or no `operationId` at all | [Section 1 (page 4), section 3 (page 5), section 4 (pages 6–7)](https://voyager.postman.com/pdf/developers-guide-to-ai-ready-apis.pdf#page=4) |
+| POS-003 | Error | The spec must define its security schemes (how to authenticate) and which ones each operation needs. | The sign-in method is defined once, and each operation says it needs it: `oauth2` under `components.securitySchemes`, and `security: [{oauth2: [preferences:read]}]` on each operation | No `securitySchemes`, so an agent doesn't know how to sign in | [Section 1, page 4](https://voyager.postman.com/pdf/developers-guide-to-ai-ready-apis.pdf#page=4) |
+| POS-004 | Warning | Every parameter should have a type and a description. If the value must look a certain way, like a date or a UUID, the spec should say so using `format` or `pattern`. | The `userId` input says it's a UUID and what it's for: `type: string`, `format: uuid`, `description: The user's unique ID` | `userId`: `type: string`, with no format and no description | [Section 1, pages 3–4](https://voyager.postman.com/pdf/developers-guide-to-ai-ready-apis.pdf#page=3) |
+| POS-005 | Warning | The spec should define the content type and a schema with typed properties for every request and successful response. | The `200` response is `application/json` and points to a named schema with typed properties: `$ref: '#/components/schemas/UserPreferences'`, where `theme` is `type: string` and `notifications` is `type: boolean` | A `200` response with no content type and no schema, just `description: OK` | [Section 1 (pages 3–4), section 3 (page 5), section 6 (page 9)](https://voyager.postman.com/pdf/developers-guide-to-ai-ready-apis.pdf#page=3) |
+| POS-006 | Suggestion | Schemas should include realistic examples. | Each property shows a realistic value: `theme`: `type: string`, `example: dark` | `theme`: `type: string`, with no example, so an agent guesses what real values look like | [Section 1 (page 3), section 5 (page 8)](https://voyager.postman.com/pdf/developers-guide-to-ai-ready-apis.pdf#page=3) |
+| POS-007 | Warning | The spec should list the errors each operation can return, each with a description and a schema. | `GET /users/{userId}` lists every error it can return: `401` (not signed in), `404` (no user with this ID) and `500` (server error), each with a schema | Only `200` is listed, so every error is a surprise | [Section 1 (page 3), section 3 (page 5), section 6 (page 9)](https://voyager.postman.com/pdf/developers-guide-to-ai-ready-apis.pdf#page=3) |
+| POS-008 | Warning | The spec should use one consistent format for all error responses, preferably RFC 9457. | Every error uses the same layout: `application/problem+json` with `$ref: '#/components/schemas/Problem'` | One error returns `{"error": "Not found"}` and another returns `{"message": "Invalid", "code": 1}` | [Section 5, page 8](https://voyager.postman.com/pdf/developers-guide-to-ai-ready-apis.pdf#page=8) |
+| POS-009 | Suggestion | Validation errors should name the field, what was expected and what was received, without echoing back personal data. | The error names the field, what was allowed and what was sent: `"errors": [{"pointer": "#/pageSize", "detail": "Too large", "expected": "integer 1 to 100", "received": "500"}]` | `{"error": "Invalid request"}`, with no clue which field was wrong | [Section 2, pages 4–5](https://voyager.postman.com/pdf/developers-guide-to-ai-ready-apis.pdf#page=4) |
+| POS-010 | Suggestion | The spec should show when one operation's output is another's input. | After creating a user, the spec says the new `id` is used to get that user: `links` → `getUser` with `userId: $response.body#/id` | Nothing says the `id` from `POST /users` is the `{userId}` in `GET /users/{userId}` | [Section 3, page 5](https://voyager.postman.com/pdf/developers-guide-to-ai-ready-apis.pdf#page=5) |
+| POS-011 | Suggestion | Operation descriptions should explain what they do, what they need and what they return. | The description says what it does, needs and returns: "Returns the saved preferences for one user, found by user ID. Returns 404 if the user doesn't exist." | `description: User endpoint` | [Section 1 (page 4), section 4 (pages 6–7), section 6 (page 9)](https://voyager.postman.com/pdf/developers-guide-to-ai-ready-apis.pdf#page=4) |
+| POS-012 | Warning | The spec should document rate limits. | The spec states the limit: "Limit: 100 requests per minute per client. Over the limit returns 429." | No limit mentioned, so an agent only finds out when it gets a `429` | [Section 1 (page 4), section 7 (page 9)](https://voyager.postman.com/pdf/developers-guide-to-ai-ready-apis.pdf#page=4) |
+| POS-013 | Warning | The spec should clearly state which API version it describes. | The spec states its version, and the URL includes it: `info.version: 1.2.0`, `https://api.example.gov.uk/v1` | No `info.version` and no version in the URL | [Section 5, page 8](https://voyager.postman.com/pdf/developers-guide-to-ai-ready-apis.pdf#page=8) |
+| POS-014 | Suggestion | The spec should include a clear description of the API and tags that group related operations. | The spec says what the API is for and groups related operations: `info.description: Read and change user preferences`, `tags: [{name: Preferences, description: A user's saved settings}]` | No `info.description` and no `tags`, so every operation sits in one long list | [Section 8, page 10](https://voyager.postman.com/pdf/developers-guide-to-ai-ready-apis.pdf#page=10) |
+| POS-015 | Warning | Response schemas should follow one standard format across the whole spec. | Every list response uses the same shape, like `{items, nextPageToken}` | One list returns `{items: [...]}` and another returns `{data: [...], total: 5}` | [Section 5, page 8](https://voyager.postman.com/pdf/developers-guide-to-ai-ready-apis.pdf#page=8) |
 
-The most-cited industry examples, plus UK public sector ones closest to DWP.
+## 3. Rules outside the uplift tool
 
-| Example | What they do well | Lesson |
-| --- | --- | --- |
-| [Stripe](https://docs.stripe.com/keys) | Navigation, explanation and code sit side by side. Code samples come in several languages, and logged-in users see their own test API keys in the examples. Docs reportedly count as part of "done" for any feature | Put working code next to the explanation, and make examples ready to run |
-| [Twilio](https://twilio.com/docs/usage/quickstart) | Quickstarts in each main language get you to a first text or call in about five minutes. Quickstarts, tutorials and API reference are kept separate | Make the first success fast, and keep content types apart |
-| [GitHub](https://docs.github.com/en/enterprise-cloud@latest/rest/overview/openapi-description) | Publishes the full OpenAPI description openly, and generates its reference docs and SDKs from it | One source of truth keeps docs and code in step |
-| [Cloudflare](https://developers.cloudflare.com/docs-for-agents/) | Every page is available as Markdown, with llms.txt files per product, a public OpenAPI spec and MCP servers | Shows how to make docs work for AI agents as well as people |
-| [GOV.UK Notify](https://docs.notifications.service.gov.uk/) | Separate docs for each of six client libraries. A test API key always returns "delivered", and error tables say how to fix each error | Give developers a safe way to test, and make errors actionable |
-| [HMRC Developer Hub](https://developer.service.hmrc.gov.uk/api-documentation/docs/api/service/api-platform-test-user/1.0) | A full sandbox that mirrors production, with an API to create test users. API endpoints now use OpenAPI, and the platform is coded in the open | Realistic test data is key for complex government services |
-| [NHS England Developer Hub](https://digital.nhs.uk/developer/guides-and-documentation/testing) | One catalogue for all APIs, filterable by features such as "has sandbox" and "uses OAS". Sandboxes need no sign-up, and there's a mock login service for early testing | Let developers start building before they're approved, and make it easy to see what each API offers |
+**18 rules: 12 Warnings and 6 Suggestions.**
 
-## Appendix: sources
+These rules need live API testing, changes to the API itself, or team practices. Some, like path names, show up in the spec, but only changing the API fixes them.
 
-### Research papers
+| ID | Severity | Rule | Good example | Bad example | Source |
+| --- | --- | --- | --- | --- | --- |
+| POS-016 | Warning | Paths should describe resources, not actions, and use the correct HTTP methods. | Updating preferences uses the resource path and the right method: `PUT /users/{userId}/preferences` | `POST /users/{userId}/update-preferences` | [Section 4, pages 6–7](https://voyager.postman.com/pdf/developers-guide-to-ai-ready-apis.pdf#page=6) |
+| POS-017 | Warning | Field names should follow one naming convention, and the same thing should always have the same name. | The user's ID has the same name in every response: `userId` | `user_id` in one response and `uid` in another | [Section 4 (pages 6–7), section 5 (page 8)](https://voyager.postman.com/pdf/developers-guide-to-ai-ready-apis.pdf#page=6) |
+| POS-018 | Warning | The live API should return the same response shape every time for the same request. | The address always comes back as one nested object: `address: {street, city, postcode}` | `address` is nested in one response and split into separate `street` and `city` fields in another | [Section 5, pages 7–8](https://voyager.postman.com/pdf/developers-guide-to-ai-ready-apis.pdf#page=7) |
+| POS-019 | Warning | The API should not fail silently or return misleading success responses. | A failure returns an error code and an error body: `422` with `application/problem+json` | `200 OK` with `{"status": "failed"}` inside | [Section 5, page 8](https://voyager.postman.com/pdf/developers-guide-to-ai-ready-apis.pdf#page=8) |
+| POS-020 | Warning | Every available endpoint should be included in the spec. | Every route in the API gateway has a matching path in the spec | The gateway has `/users/export`, but the spec doesn't mention it | [Section 6, page 9](https://voyager.postman.com/pdf/developers-guide-to-ai-ready-apis.pdf#page=9) |
+| POS-021 | Warning | Errors from the live API should explain what went wrong and how to fix it. | Sending `pageSize=500` returns a `400` naming the field, the allowed range (1 to 100) and the value sent | Sending `pageSize=500` returns a `400` that just says "Bad request" | [Section 2, pages 4–5](https://voyager.postman.com/pdf/developers-guide-to-ai-ready-apis.pdf#page=4) |
+| POS-022 | Warning | The API should respond quickly and reliably, including during repeated requests. | Responses come back quickly, well inside an agent's timeout | Responses take 5–10 seconds, so agents time out | [Section 7, page 9](https://voyager.postman.com/pdf/developers-guide-to-ai-ready-apis.pdf#page=9) |
+| POS-023 | Warning | One central spec should be available at a known location. | Agents can fetch the spec from a known address: `https://api.example.gov.uk/v1/openapi.json` | The spec is only a file on a developer's laptop | [Section 1 (page 4), section 3 (page 5)](https://voyager.postman.com/pdf/developers-guide-to-ai-ready-apis.pdf#page=4) |
+| POS-024 | Suggestion | Ready-to-run examples should demonstrate common API workflows. | A ready-to-run set for "create a user, then update their preferences" | No sample requests, so agents work out the steps by trial and error | [Section 3, page 5](https://voyager.postman.com/pdf/developers-guide-to-ai-ready-apis.pdf#page=5) |
+| POS-025 | Suggestion | The API should be listed in an API catalogue with a verified owner. | Listed in an API catalogue with a description, tags and a named owning team | The API is only known through word of mouth | [Section 8, pages 10–11](https://voyager.postman.com/pdf/developers-guide-to-ai-ready-apis.pdf#page=10) |
+| POS-026 | Warning | Automated tests should check that the live API matches its spec. | CI runs tests against the live API that fail when a response doesn't match the spec's schema or status codes | The spec says the response has `userId`, but the live API sends `user_id`, and nobody notices | [Section 2 (page 5), section 5 (page 8)](https://voyager.postman.com/pdf/developers-guide-to-ai-ready-apis.pdf#page=5) |
+| POS-027 | Warning | API changes should be tracked and breaking changes identified before release. | CI compares each spec change with the last release and flags breaking changes, like a removed field | A field is removed from a response without warning, and agents using it break | [Section 2 (page 5), section 4 (page 7)](https://voyager.postman.com/pdf/developers-guide-to-ai-ready-apis.pdf#page=5) |
+| POS-028 | Warning | Older API versions should remain available during an agreed transition period. | `/v1` keeps working for six months after `/v2` is released | `/v1` is switched off the day `/v2` goes live | [Section 5, page 8](https://voyager.postman.com/pdf/developers-guide-to-ai-ready-apis.pdf#page=8) |
+| POS-029 | Warning | The API should be monitored for performance, errors and downtime. | Dashboards and alerts for response times, error rates and unexpected response shapes | Nobody knows responses have slowed to 8 seconds until users complain | [Section 2 (page 5), section 7 (page 10)](https://voyager.postman.com/pdf/developers-guide-to-ai-ready-apis.pdf#page=5) |
+| POS-030 | Suggestion | A mock server should allow testing before the live API is ready. | A mock server returns the spec's examples, so an agent can be tried out before the backend is built | Agents can't be tried until the backend is finished | [Section 5 (page 8), section 7 (page 10)](https://voyager.postman.com/pdf/developers-guide-to-ai-ready-apis.pdf#page=8) |
+| POS-031 | Suggestion | The API should be tested with AI agents using realistic tasks and workflows. | An agent is given a task in plain English, like "update this user's preferences", and the team reviews where it went wrong | The API is only tested by people, so agent problems show up in production | [Section 3 (page 6), section 6 (page 9)](https://voyager.postman.com/pdf/developers-guide-to-ai-ready-apis.pdf#page=6) |
+| POS-032 | Suggestion | Human-readable docs should be generated from the spec, so the two stay aligned. | The docs site is rebuilt from the spec on every release | Docs are written by hand in a wiki and no longer match the spec | [Section 3 (page 6), section 6 (page 9)](https://voyager.postman.com/pdf/developers-guide-to-ai-ready-apis.pdf#page=6) |
+| POS-033 | Suggestion | API design rules should be checked automatically during development. | A linter, like the uplift tool, runs the team's design rules on every commit | Design rules are only checked by eye in code review | [Section 4, page 7](https://voyager.postman.com/pdf/developers-guide-to-ai-ready-apis.pdf#page=7) |
 
-- [How API Documentation Fails, Uddin and Robillard, IEEE Software (2015)](https://www.cs.mcgill.ca/~martin/papers/ieeesw2015.pdf)
-- [A Field Study of API Learning Obstacles, Robillard and DeLine (2011)](https://www.microsoft.com/en-us/research/?p=354776)
-- [A Study of the Effectiveness of Usage Examples in REST API Documentation, Sohan et al. (2017)](https://www.cs.mcgill.ca/~martin/papers/vlhcc2017.pdf)
-- [How Developers Use API Documentation: An Observation Study, Meng, Steinhardt and Schubert (2019)](https://sigdoc.acm.org/cdq/how-developers-use-api-documentation-an-observation-study/)
-- [Documentation quality, DORA (Google Cloud research programme)](https://dora.dev/capabilities/documentation-quality/)
-- [Gorilla: Large Language Model Connected with Massive APIs, Patil et al., NeurIPS (2024)](https://proceedings.neurips.cc/paper_files/paper/2024/file/e4c61f578ff07830f5c37378dd3ecb0d-Paper-Conference.pdf)
-- [Learning to Rewrite Tool Descriptions for Reliable LLM-Agent Tool Use (2026 preprint)](https://arxiv.org/html/2602.20426)
+## 4. How the uplift tool works
 
-### Official guidance
+The uplift tool checks the OpenAPI spec against rules POS-001 to POS-015. It should:
 
-- [Documenting APIs, GOV.UK](https://www.gov.uk/guidance/how-to-document-apis)
-- [Writing API reference documentation, GOV.UK](https://www.gov.uk/guidance/writing-api-reference-documentation)
-- [API technical and data standards, GOV.UK](https://www.gov.uk/guidance/gds-api-technical-and-data-standards)
-- [Meet the requirements of equality and accessibility regulations, GOV.UK](https://www.gov.uk/guidance/meet-the-requirements-of-equality-and-accessibility-regulations)
-- [RFC 9745: The Deprecation HTTP Response Header Field, IETF (2025)](https://www.rfc-editor.org/rfc/rfc9745)
+1. Validate the spec.
+2. Check each rule and find missing or unclear information.
+3. Suggest a fix for each finding.
+4. Let the developer accept the fix, reject it or ask why.
+5. Write accepted fixes to the spec.
 
-### Industry and practitioner articles
+The tool must not invent missing API information, such as rate limits or error codes. Where only the team knows the answer, it should ask the developer.
 
-- [The most important API metric is time to first call, Postman](https://medium.com/better-practices/the-most-important-api-metric-is-time-to-first-call-62ac3959de44)
-- [Postman 2024 State of the API Report (press release)](https://www.businesswire.com/news/home/20241015081863/en/Postman%E2%80%99s-2024-State-API-Report-Finds-API-First)
-- [Metrics and measurement, Tom Johnson's API documentation course](https://idratherbewriting.com/learnapidoc/docapis_metrics_and_measurement)
-- [Quality checklist for API docs, Tom Johnson](https://idratherbewriting.com/docapis_quality_checklist_html.html)
-- [Analyse doc portals by looking at user journeys, Tom Johnson](https://idratherbewriting.com/blog/analyze-doc-portals-by-looking-at-user-journeys/)
-- [Documentation principles, Write the Docs](https://writethedocs-www.readthedocs.io/guide/writing/docs-principles/)
-- [GitHub's documentation fundamentals](https://docs.github.com/contributing/writing-for-github-docs/about-githubs-documentation-fundamentals)
-- [Best API Reference Documentation criteria, DevPortal Awards](https://devportalawards.org/categories/developer-experience/best-api-reference-documentation)
-- [Documentation testing, GitLab](https://docs.gitlab.com/development/documentation/testing)
-- [Schemathesis (open-source API contract testing)](https://github.com/schemathesis/schemathesis)
-- [How to Measure API Documentation Effectiveness, API7](https://api7.ai/learning-center/api-101/measuring-api-documentation-effectiveness) (vendor)
-- [Developer docs metrics that matter, Fern](https://buildwithfern.com/post/developer-documentation-metrics) (vendor)
-- [Agent Score and AFDocs, Fern](https://buildwithfern.com/agent-score) (vendor)
+## 5. Important distinction
 
-### Examples: official pages
+A well-documented API isn't automatically AI-ready. Three things matter:
 
-- [Stripe: API keys](https://docs.stripe.com/keys)
-- [Twilio: quickstarts](https://twilio.com/docs/usage/quickstart)
-- [Twilio: Tutorials blog post](https://www.twilio.com/blog/tutorials-the-new-documentation-experience-from-twilio) (archived)
-- [GitHub: OpenAPI description for the REST API](https://docs.github.com/en/enterprise-cloud@latest/rest/overview/openapi-description)
-- [Cloudflare: Docs for agents](https://developers.cloudflare.com/docs-for-agents/)
-- [GOV.UK Notify: documentation](https://docs.notifications.service.gov.uk/)
-- [HMRC Developer Hub: Create Test User API](https://developer.service.hmrc.gov.uk/api-documentation/docs/api/service/api-platform-test-user/1.0)
-- [NHS England: Testing APIs](https://digital.nhs.uk/developer/guides-and-documentation/testing)
+- **Specification:** can the agent understand the API?
+- **Runtime:** does the API behave as expected?
+- **Agent usability:** can the agent complete tasks with it?
 
-### Examples: third-party commentary
+The uplift tool covers the first. The other two need testing against the live API, including the agentic test.
 
-- [The 8 Best API Documentation Examples, DreamFactory](https://blog.dreamfactory.com/8-api-documentation-examples) (used for which examples are most cited)
-- [Why Stripe's API Docs Are the Benchmark, Apidog](https://apidog.com/blog/stripe-docs/) (source of the "docs are part of done" claim)
+## 6. Sources
+
+- [Postman, The Developer's Guide to AI-Ready APIs](https://voyager.postman.com/pdf/developers-guide-to-ai-ready-apis.pdf)
+- [RFC 9457, Problem Details for HTTP APIs](https://www.rfc-editor.org/rfc/rfc9457.html)
