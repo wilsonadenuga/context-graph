@@ -1,11 +1,3 @@
-# Postman AI-Ready API Rules: developer examples (draft v0.2)
-
-Nov 26, 2026 · @Tunmii
-
-Each rule the uplift tool checks has a Good and a Bad OpenAPI example below. The rule wording and severity are the same as on the [rules page](https://claude.ai/artifact/Bx3PJCCuMChWJ3Gc4YkSJw).
-
-The examples use OpenAPI 3.1. Put together, the Good examples make one valid OpenAPI 3.1 spec. The severity levels and examples are proposed, not defined by Postman.
-
 ## POS-001 · Must
 
 The spec must be a valid OpenAPI 3.x document.
@@ -17,14 +9,16 @@ Source: [Section 3, page 5](https://voyager.postman.com/pdf/developers-guide-to-
 ```yaml
 openapi: 3.1.0
 info:
-  title: User Preferences API
+  title: Books API
   version: 1.2.0
 paths:
-  /users:
+  /books:
     get:
+      operationId: listBooks
+      description: Lists books, one page at a time.
       responses:
         '200':
-          description: A list of users
+          description: A page of books
 ```
 
 **Bad**
@@ -32,8 +26,16 @@ paths:
 ```yaml
 swagger: '2.0'
 info:
-  title: User Preferences API
+  title: Books API
   version: 1.2.0
+paths:
+  /books:
+    get:
+      operationId: listBooks
+      description: Lists books, one page at a time.
+      responses:
+        '200':
+          description: A page of books
 ```
 
 ## POS-002 · Should
@@ -45,15 +47,17 @@ Source: [Section 1 (page 4), section 3 (page 5), section 4 (pages 6–7)](https:
 **Good**
 
 ```yaml
-get:
-  operationId: getUserPreferences
+/books/{bookId}:
+  get:
+    operationId: getBook
 ```
 
 **Bad**
 
 ```yaml
-get:
-  operationId: op1
+/books/{bookId}:
+  get:
+    operationId: getUsingGET_1
 ```
 
 ## POS-003 · Must
@@ -70,6 +74,7 @@ components:
     bearerAuth:
       type: http
       scheme: bearer
+      bearerFormat: JWT
 security:
   - bearerAuth: []
 ```
@@ -90,10 +95,10 @@ Source: [Section 1, pages 3–4](https://voyager.postman.com/pdf/developers-guid
 **Good**
 
 ```yaml
-- name: userId
+- name: bookId
   in: path
   required: true
-  description: The user's unique ID
+  description: The book's unique ID
   schema:
     type: string
     format: uuid
@@ -102,7 +107,7 @@ Source: [Section 1, pages 3–4](https://voyager.postman.com/pdf/developers-guid
 **Bad**
 
 ```yaml
-- name: userId
+- name: bookId
   in: path
   required: true
   schema:
@@ -119,16 +124,19 @@ Source: [Section 1 (pages 3–4), section 3 (page 5), section 6 (page 9)](https:
 
 ```yaml
 '200':
-  description: The user's preferences
+  description: The book
   content:
     application/json:
       schema:
         type: object
         properties:
-          theme:
+          title:
             type: string
-          notifications:
-            type: boolean
+          author:
+            type: string
+          pages:
+            type: integer
+            minimum: 1
 ```
 
 **Bad**
@@ -147,17 +155,35 @@ Source: [Section 1 (page 3), section 5 (page 8)](https://voyager.postman.com/pdf
 **Good**
 
 ```yaml
-theme:
-  type: string
+Book:
+  type: object
+  properties:
+    title:
+      type: string
+    author:
+      type: string
+    pages:
+      type: integer
+      minimum: 1
   examples:
-    - dark
+    - title: Pride and Prejudice
+      author: Jane Austen
+      pages: 432
 ```
 
 **Bad**
 
 ```yaml
-theme:
-  type: string
+Book:
+  type: object
+  properties:
+    title:
+      type: string
+    author:
+      type: string
+    pages:
+      type: integer
+      minimum: 1
 ```
 
 ## POS-007 · Should
@@ -169,25 +195,37 @@ Source: [Section 1 (page 3), section 3 (page 5), section 6 (page 9)](https://voy
 **Good**
 
 ```yaml
-'401':
-  description: Not signed in
-  content:
-    application/problem+json:
-      schema:
-        $ref: '#/components/schemas/Problem'
-'404':
-  description: No user with this ID
-  content:
-    application/problem+json:
-      schema:
-        $ref: '#/components/schemas/Problem'
+responses:
+  '200':
+    description: The book
+    content:
+      application/json:
+        schema:
+          $ref: '#/components/schemas/Book'
+  '401':
+    description: The access token is missing or not valid
+    content:
+      application/problem+json:
+        schema:
+          $ref: '#/components/schemas/Problem'
+  '404':
+    description: No book with this ID
+    content:
+      application/problem+json:
+        schema:
+          $ref: '#/components/schemas/Problem'
 ```
 
 **Bad**
 
 ```yaml
-'200':
-  description: The user's preferences
+responses:
+  '200':
+    description: The book
+    content:
+      application/json:
+        schema:
+          $ref: '#/components/schemas/Book'
 ```
 
 ## POS-008 · Should
@@ -204,6 +242,7 @@ Problem:
   properties:
     type:
       type: string
+      format: uri-reference
     title:
       type: string
     status:
@@ -243,13 +282,14 @@ Source: [Section 2, pages 4–5](https://voyager.postman.com/pdf/developers-guid
   content:
     application/problem+json:
       example:
+        type: https://api.example.com/problems/validation-error
         title: Invalid request
         status: 400
         errors:
-          - pointer: '#/theme'
-            detail: Theme must be light or dark
-            expected: light or dark
-            received: blue
+          - pointer: '#/pages'
+            detail: Pages must be a whole number above 0
+            expected: a whole number above 0
+            received: -5
 ```
 
 **Bad**
@@ -272,20 +312,26 @@ Source: [Section 3, page 5](https://voyager.postman.com/pdf/developers-guide-to-
 **Good**
 
 ```yaml
-'201':
-  description: The user was created
-  links:
-    getUser:
-      operationId: getUser
-      parameters:
-        userId: $response.body#/id
+post:
+  operationId: createBook
+  responses:
+    '201':
+      description: The book was added
+      links:
+        getBook:
+          operationId: getBook
+          parameters:
+            bookId: $response.body#/id
 ```
 
 **Bad**
 
 ```yaml
-'201':
-  description: The user was created
+post:
+  operationId: createBook
+  responses:
+    '201':
+      description: The book was added
 ```
 
 ## POS-011 · Must
@@ -298,16 +344,16 @@ Source: [Section 1 (page 4), section 4 (pages 6–7), section 6 (page 9)](https:
 
 ```yaml
 get:
-  operationId: getUserPreferences
-  description: Gets the saved preferences for one user, found by their user ID.
+  operationId: getBook
+  description: Gets one book by its ID.
 ```
 
 **Bad**
 
 ```yaml
 get:
-  operationId: getUserPreferences
-  description: User endpoint
+  operationId: getBook
+  description: Book endpoint
 ```
 
 ## POS-012 · Should
@@ -321,6 +367,11 @@ Source: [Section 1 (page 4), section 7 (page 9)](https://voyager.postman.com/pdf
 ```yaml
 '429':
   description: Too many requests. The limit is 100 requests per minute per client.
+  headers:
+    Retry-After:
+      description: Seconds to wait before trying again
+      schema:
+        type: integer
 ```
 
 **Bad**
@@ -340,20 +391,20 @@ Source: [Section 5, page 8](https://voyager.postman.com/pdf/developers-guide-to-
 
 ```yaml
 info:
-  title: User Preferences API
+  title: Books API
   version: 1.2.0
 servers:
-  - url: https://api.example.gov.uk/v1
+  - url: https://api.example.com/v1
 ```
 
 **Bad**
 
 ```yaml
 info:
-  title: User Preferences API
+  title: Books API
   version: latest
 servers:
-  - url: https://api.example.gov.uk
+  - url: https://api.example.com
 ```
 
 ## POS-014 · Could
@@ -366,20 +417,29 @@ Source: [Section 8, page 10](https://voyager.postman.com/pdf/developers-guide-to
 
 ```yaml
 info:
-  title: User Preferences API
+  title: Books API
   version: 1.2.0
-  description: Read and change a user's saved preferences.
+  description: Find, add and update books.
 tags:
-  - name: Preferences
-    description: A user's saved settings
+  - name: Books
+    description: Find, add and update books
+paths:
+  /books/{bookId}:
+    get:
+      tags:
+        - Books
 ```
 
 **Bad**
 
 ```yaml
 info:
-  title: User Preferences API
+  title: Books API
   version: 1.2.0
+paths:
+  /books/{bookId}:
+    get:
+      operationId: getBook
 ```
 
 ## POS-015 · Should
@@ -391,18 +451,22 @@ Source: [Section 5, page 8](https://voyager.postman.com/pdf/developers-guide-to-
 **Good**
 
 ```yaml
-UserList:
+BookList:
   type: object
   properties:
     items:
       type: array
+      items:
+        $ref: '#/components/schemas/Book'
     nextPageToken:
       type: string
-GroupList:
+AuthorList:
   type: object
   properties:
     items:
       type: array
+      items:
+        $ref: '#/components/schemas/Author'
     nextPageToken:
       type: string
 ```
@@ -410,16 +474,22 @@ GroupList:
 **Bad**
 
 ```yaml
-UserList:
+BookList:
   type: object
   properties:
     items:
       type: array
-GroupList:
+      items:
+        $ref: '#/components/schemas/Book'
+    nextPageToken:
+      type: string
+AuthorList:
   type: object
   properties:
     data:
       type: array
+      items:
+        $ref: '#/components/schemas/Author'
     total:
       type: integer
 ```
